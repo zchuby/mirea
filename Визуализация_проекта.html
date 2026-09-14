@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мастер-план производства по заказам</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --card-border: #2a2d3a;
+    --text: #e4e4e7;
+    --text-dim: #8b8d97;
+    --accent: #6366f1;
+    --accent-glow: rgba(99,102,241,0.15);
+    --green: #22c55e;
+    --yellow: #eab308;
+    --red: #ef4444;
+    --orange: #f97316;
+    --blue: #3b82f6;
+    --purple: #a855f7;
+    --cyan: #06b6d4;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 24px;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding: 40px 20px;
+    background: linear-gradient(135deg, rgba(99,102,241,0.1), rgba(168,85,247,0.1));
+    border: 1px solid var(--card-border);
+    border-radius: 20px;
+  }
+  .header h1 {
+    font-size: 2.2em;
+    font-weight: 800;
+    background: linear-gradient(135deg, #6366f1, #a855f7, #06b6d4);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+  .header p {
+    font-size: 1.05em;
+    color: var(--text-dim);
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .header .badge {
+    display: inline-block;
+    margin-top: 16px;
+    padding: 6px 16px;
+    background: var(--accent-glow);
+    border: 1px solid var(--accent);
+    border-radius: 20px;
+    font-size: 0.85em;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  /* STATS ROW */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+  .stat-card .num {
+    font-size: 2.4em;
+    font-weight: 800;
+    line-height: 1;
+  }
+  .stat-card .label {
+    font-size: 0.85em;
+    color: var(--text-dim);
+    margin-top: 6px;
+  }
+
+  /* SECTION */
+  .section {
+    margin-bottom: 40px;
+  }
+  .section-title {
+    font-size: 1.4em;
+    font-weight: 700;
+    margin-bottom: 20px;
+    padding-left: 14px;
+    border-left: 4px solid var(--accent);
+  }
+
+  /* ARCHITECTURE */
+  .arch {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    align-items: center;
+    margin-bottom: 40px;
+  }
+  .arch-layer {
+    width: 100%;
+    max-width: 800px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 24px;
+    text-align: center;
+    position: relative;
+  }
+  .arch-layer h3 {
+    font-size: 0.8em;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+  .arch-modules {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .arch-mod {
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 0.9em;
+    font-weight: 500;
+    border: 1px solid;
+  }
+  .arch-arrow {
+    font-size: 1.6em;
+    color: var(--text-dim);
+    padding: 6px 0;
+  }
+
+  /* PROCESS CARDS */
+  .process-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 16px;
+  }
+  .process-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 20px;
+    transition: transform 0.2s;
+  }
+  .process-card:hover { transform: translateY(-2px); }
+  .process-card .pc-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .pc-num {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700;
+    font-size: 1em;
+    flex-shrink: 0;
+  }
+  .pc-title { font-weight: 600; font-size: 1em; }
+  .pc-priority {
+    margin-left: auto;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 0.75em;
+    font-weight: 600;
+  }
+  .priority-high { background: rgba(239,68,68,0.15); color: var(--red); }
+  .priority-med { background: rgba(234,179,8,0.15); color: var(--yellow); }
+  .pc-compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .pc-box {
+    padding: 10px;
+    border-radius: 8px;
+    font-size: 0.82em;
+    line-height: 1.5;
+  }
+  .pc-box.as-is { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); }
+  .pc-box.to-be { background: rgba(34,197,94,0.08); border: 1px solid rgba(34,197,94,0.2); }
+  .pc-box-label {
+    font-size: 0.7em;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .pc-box.as-is .pc-box-label { color: var(--red); }
+  .pc-box.to-be .pc-box-label { color: var(--green); }
+  .pc-tech {
+    margin-top: 10px;
+    font-size: 0.8em;
+    color: var(--cyan);
+    font-weight: 500;
+  }
+
+  /* REQUIREMENTS TABLE */
+  .req-table-wrap { overflow-x: auto; }
+  table.req-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88em;
+  }
+  table.req-table th {
+    background: rgba(99,102,241,0.12);
+    padding: 12px 14px;
+    text-align: left;
+    font-weight: 600;
+    white-space: nowrap;
+    border-bottom: 2px solid var(--accent);
+  }
+  table.req-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--card-border);
+    vertical-align: top;
+  }
+  table.req-table tr:hover td { background: rgba(255,255,255,0.02); }
+  .req-id { color: var(--accent); font-weight: 600; font-family: monospace; }
+  .module-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .mod-calc { background: rgba(99,102,241,0.15); color: #818cf8; }
+  .mod-mon { background: rgba(234,179,8,0.15); color: #facc15; }
+  .mod-ai { background: rgba(168,85,247,0.15); color: #c084fc; }
+  .mod-ui { background: rgba(6,182,212,0.15); color: #22d3ee; }
+  .mod-int { background: rgba(34,197,94,0.15); color: #4ade80; }
+  .status-badge {
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 0.8em;
+    font-weight: 500;
+    background: rgba(99,102,241,0.12);
+    color: var(--accent);
+  }
+
+  /* RISK CARDS */
+  .risk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 16px;
+  }
+  .risk-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 20px;
+    border-left: 4px solid;
+    transition: transform 0.2s;
+  }
+  .risk-card:hover { transform: translateY(-2px); }
+  .risk-card.risk-high { border-left-color: var(--red); }
+  .risk-card.risk-med { border-left-color: var(--yellow); }
+  .risk-card.risk-low { border-left-color: var(--green); }
+  .risk-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .risk-id {
+    font-family: monospace;
+    font-weight: 700;
+    font-size: 0.85em;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  .risk-high .risk-id { background: rgba(239,68,68,0.15); color: var(--red); }
+  .risk-med .risk-id { background: rgba(234,179,8,0.15); color: var(--yellow); }
+  .risk-low .risk-id { background: rgba(34,197,94,0.15); color: var(--green); }
+  .risk-name { font-weight: 600; }
+  .risk-desc { font-size: 0.88em; color: var(--text-dim); margin-bottom: 12px; }
+  .risk-meta {
+    display: flex;
+    gap: 16px;
+    font-size: 0.8em;
+    margin-bottom: 10px;
+  }
+  .risk-meta span { color: var(--text-dim); }
+  .risk-meta strong { color: var(--text); }
+  .risk-strategy {
+    font-size: 0.85em;
+    padding: 10px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+    border: 1px solid var(--card-border);
+  }
+  .risk-strategy::before {
+    content: "Стратегия: ";
+    font-weight: 600;
+    color: var(--cyan);
+  }
+
+  /* CHANGE REQUEST */
+  .change-empty {
+    background: var(--card);
+    border: 2px dashed var(--card-border);
+    border-radius: 14px;
+    padding: 40px;
+    text-align: center;
+  }
+  .change-empty .icon { font-size: 2.5em; margin-bottom: 12px; }
+  .change-empty p { color: var(--text-dim); }
+  .change-cols {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 16px;
+  }
+  .change-col-tag {
+    padding: 4px 12px;
+    background: rgba(99,102,241,0.1);
+    border: 1px solid rgba(99,102,241,0.25);
+    border-radius: 6px;
+    font-size: 0.8em;
+    color: var(--accent);
+  }
+
+  /* TIMELINE */
+  .timeline {
+    position: relative;
+    padding-left: 40px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 15px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--card-border);
+  }
+  .tl-item {
+    position: relative;
+    margin-bottom: 24px;
+    padding: 18px 22px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+  }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -33px;
+    top: 24px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--accent);
+    background: var(--bg);
+  }
+  .tl-item .tl-stage {
+    font-size: 0.75em;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .tl-item .tl-title { font-weight: 600; font-size: 1.05em; }
+  .tl-item .tl-desc { font-size: 0.88em; color: var(--text-dim); margin-top: 4px; }
+
+  /* FORMULA */
+  .formula-block {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 28px;
+    text-align: center;
+    margin-bottom: 40px;
+  }
+  .formula-block h3 { margin-bottom: 16px; font-size: 1.1em; }
+  .formula {
+    font-family: 'Courier New', monospace;
+    font-size: 1.05em;
+    background: rgba(99,102,241,0.08);
+    padding: 16px 24px;
+    border-radius: 10px;
+    border: 1px solid rgba(99,102,241,0.2);
+    display: inline-block;
+    line-height: 1.8;
+  }
+  .formula .var { color: var(--cyan); font-weight: 600; }
+  .formula .op { color: var(--yellow); }
+
+  /* NFR */
+  .nfr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-top: 20px;
+  }
+  .nfr-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+  .nfr-card .nfr-id { font-family: monospace; color: var(--purple); font-size: 0.8em; font-weight: 600; }
+  .nfr-card .nfr-name { font-weight: 600; margin: 4px 0; }
+  .nfr-card .nfr-desc { font-size: 0.85em; color: var(--text-dim); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h1>Мастер-план производства по заказам</h1>
+  <p>Автоматизация планирования производства на основе анализа оборачиваемости товаров</p>
+  <span class="badge">Проект МИРЭА</span>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+  <div class="stat-card">
+    <div class="num" style="color:var(--accent)">6</div>
+    <div class="label">Процессов</div>
+  </div>
+  <div class="stat-card">
+    <div class="num" style="color:var(--green)">10</div>
+    <div class="label">Функц. требований</div>
+  </div>
+  <div class="stat-card">
+    <div class="num" style="color:var(--cyan)">5</div>
+    <div class="label">Нефункц. требований</div>
+  </div>
+  <div class="stat-card">
+    <div class="num" style="color:var(--red)">7</div>
+    <div class="label">Рисков</div>
+  </div>
+  <div class="stat-card">
+    <div class="num" style="color:var(--purple)">5</div>
+    <div class="label">Этапов</div>
+  </div>
+  <div class="stat-card">
+    <div class="num" style="color:var(--yellow)">3</div>
+    <div class="label">Модуля системы</div>
+  </div>
+</div>
+
+<!-- ARCHITECTURE -->
+<div class="section">
+  <div class="section-title">Архитектура системы</div>
+  <div class="arch">
+    <div class="arch-layer">
+      <h3>Слой 1 — Пользовательский интерфейс</h3>
+      <div class="arch-modules">
+        <div class="arch-mod" style="border-color:var(--cyan); background:rgba(6,182,212,0.08); color:var(--cyan);">Таблица остатков</div>
+        <div class="arch-mod" style="border-color:var(--accent); background:rgba(99,102,241,0.08); color:#818cf8;">Калькулятор заказов</div>
+      </div>
+    </div>
+    <div class="arch-arrow">&#9660;</div>
+    <div class="arch-layer">
+      <h3>Слой 2 — Backend (API)</h3>
+      <div class="arch-modules">
+        <div class="arch-mod" style="border-color:var(--accent); background:rgba(99,102,241,0.08); color:#818cf8;">Калькулятор заказов</div>
+        <div class="arch-mod" style="border-color:var(--yellow); background:rgba(234,179,8,0.08); color:var(--yellow);">Мониторинг оборач-сти</div>
+        <div class="arch-mod" style="border-color:var(--purple); background:rgba(168,85,247,0.08); color:#c084fc;">AI-ассистент</div>
+      </div>
+    </div>
+    <div class="arch-arrow">&#9660;</div>
+    <div class="arch-layer">
+      <h3>Слой 3 — Уведомления</h3>
+      <div class="arch-modules">
+        <div class="arch-mod" style="border-color:var(--green); background:rgba(34,197,94,0.08); color:var(--green);">Telegram Bot API</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FORMULA -->
+<div class="formula-block">
+  <h3>Формула расчёта потребности в отшиве</h3>
+  <div class="formula">
+    <span class="var">Потребность</span> <span class="op">=</span> (<span class="var">Целевая_оборач</span> <span class="op">&times;</span> <span class="var">Среднедн_продажи</span>)<br>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="op">&minus;</span> <span class="var">Текущий_остаток</span><br>
+    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="op">+</span> (<span class="var">Среднедн_продажи</span> <span class="op">&times;</span> <span class="var">Срок_отшива</span>)
+  </div>
+</div>
+
+<!-- PROCESSES -->
+<div class="section">
+  <div class="section-title">Реестр автоматизируемых процессов</div>
+  <div class="process-grid">
+
+    <div class="process-card">
+      <div class="pc-header">
+        <div class="pc-num" style="background:rgba(99,102,241,0.15);color:#818cf8;">1</div>
+        <div class="pc-title">Расчёт потребности в отшиве</div>
+        <span class="pc-priority priority-high">Высокий</span>
+      </div>
+      <div class="pc-compare">
+        <div class="pc-box as-is"><div class="pc-box-label">AS-IS</div>Ручной расчёт в Excel/таблицах, занимает несколько часов, подвержен ошибкам</div>
+        <div class="pc-box to-be"><div class="pc-box-label">TO-BE</div>Автоматический расчёт по формуле на основе остатков, среднедневных продаж, целевой оборачиваемости и срока отшива</div>
+      </div>
+      <div class="pc-tech">Калькулятор заказов (Excel/FastAPI)</div>
+    </div>
+
+    <div class="process-card">
+      <div class="pc-header">
+        <div class="pc-num" style="background:rgba(234,179,8,0.15);color:#facc15;">2</div>
+        <div class="pc-title">Мониторинг оборачиваемости товаров</div>
+        <span class="pc-priority priority-high">Высокий</span>
+      </div>
+      <div class="pc-compare">
+        <div class="pc-box as-is"><div class="pc-box-label">AS-IS</div>Периодическая ручная проверка, критические изменения замечаются с опозданием</div>
+        <div class="pc-box to-be"><div class="pc-box-label">TO-BE</div>Автоматическое отслеживание пороговых значений оборачиваемости в реальном времени</div>
+      </div>
+      <div class="pc-tech">Модуль мониторинга (Backend)</div>
+    </div>
+
+    <div class="process-card">
+      <div class="pc-header">
+        <div class="pc-num" style="background:rgba(34,197,94,0.15);color:#4ade80;">3</div>
+        <div class="pc-title">Уведомление о критических отклонениях</div>
+        <span class="pc-priority priority-high">Высокий</span>
+      </div>
+      <div class="pc-compare">
+        <div class="pc-box as-is"><div class="pc-box-label">AS-IS</div>Отсутствует — менеджер узнаёт о проблемах при ручной проверке</div>
+        <div class="pc-box to-be"><div class="pc-box-label">TO-BE</div>Мгновенные Telegram-уведомления при: оборачиваемости &lt; 20 дней, затоваривании, нулевых остатках</div>
+      </div>
+      <div class="pc-tech">Telegram Bot (aiogram)</div>
+    </div>
+
+    <div class="process-card">
+      <div class="pc-header">
+        <div class="pc-num" style="background:rgba(168,85,247,0.15);color:#c084fc;">4</div>
+        <div class="pc-title">Приоритизация заказов на отшив</div>
+        <span class="pc-priority priority-med">Средний</span>
+      </div>
+      <div class="pc-compare">
+        <div class="pc-box as-is"><div class="pc-box-label">AS-IS</div>Субъективное решение менеджера без формализованных критериев</div>
+        <div class="pc-box to-be"><div class="pc-box-label">TO-BE</div>AI-ранжирование по весовым факторам: оборачиваемость, выручка, маржа, срок отшива</div>
+      </div>
+      <div class="pc-tech">AI-ассистент (OpenAI API / весовые коэффициенты)</div>
+    </div>
+
+    <div class="process-card">
+      <div class="pc-header">
+        <div class="pc-num" style="background:rgba(6,182,212,0.15);color:#22d3ee;">5</div>
+        <div class="pc-title">Визуализация остатков и оборачиваемости</div>
+        <span class="pc-priority priority-med">Средний</span>
+      </div>
+      <div class="pc-compare">
+        <div class="pc-box as-is"><div class="pc-box-label">AS-IS</div>Разрозненные таблицы, нет единого представления</div>
+        <div class="pc-box to-be"><div class="pc-box-label">TO-BE</div>Единая таблица/дашборд с актуальными данными по всем позициям</div>
+      </div>
+      <div class="pc-tech">Веб-интерфейс (React / Google Sheets)</div>
+    </div>
+
+    <div class="process-card">
+      <div class="pc-header">
+        <div class="pc-num" style="background:rgba(249,115,22,0.15);color:#fb923c;">6</div>
+        <div class="pc-title">Сбор данных о продажах и остатках</div>
+        <span class="pc-priority priority-high">Высокий</span>
+      </div>
+      <div class="pc-compare">
+        <div class="pc-box as-is"><div class="pc-box-label">AS-IS</div>Ручная выгрузка из маркетплейсов</div>
+        <div class="pc-box to-be"><div class="pc-box-label">TO-BE</div>Автоматическое получение данных через API маркетплейсов (WB, Ozon, YM)</div>
+      </div>
+      <div class="pc-tech">Интеграция с API маркетплейсов</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- REQUIREMENTS -->
+<div class="section">
+  <div class="section-title">Реестр требований — Функциональные</div>
+  <div class="req-table-wrap">
+    <table class="req-table">
+      <thead>
+        <tr><th>ID</th><th>Требование</th><th>Описание</th><th>Модуль</th><th>Приоритет</th><th>Статус</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="req-id">FR-001</td><td>Расчёт потребности в отшиве</td><td>Система должна рассчитывать количество единиц к заказу по формуле: (Целевая оборач. &times; Среднедн. продажи) &minus; Остаток + (Среднедн. продажи &times; Срок отшива)</td><td><span class="module-badge mod-calc">Калькулятор</span></td><td><span class="pc-priority priority-high">Высокий</span></td><td><span class="status-badge">Запланировано</span></td></tr>
+        <tr><td class="req-id">FR-002</td><td>Расчёт текущей оборачиваемости</td><td>Система должна рассчитывать текущую оборачиваемость как Остаток / Среднедневные продажи</td><td><span class="module-badge mod-calc">Калькулятор</span></td><td><span class="pc-priority priority-high">Высокий</span></td><td><span class="status-badge">Запланировано</span></td></tr>
+        <tr><td class="req-id">FR-003</td><td>Ввод параметров расчёта</td><td>Все данные подтягиваются по API маркетплейса</td><td><span class="module-badge mod-calc">Калькулятор</span></td><td><span class="pc-priority priority-high">Высокий</span></td><td><span class="status-badge">Запланировано</span></td></tr>
+        <tr><td class="req-id">FR-004</td><td>Уведомление о критическом дефиците</td><td>Система должна отправлять Telegram-уведомление при оборачиваемости позиции &lt; 20 дней</td><td><span class="module-badge mod-mon">Мониторинг</span></td><td><span class="pc-priority priority-high">Высокий</span></td><td><span class="status-badge">Запланировано</span></td></tr>
+        <tr><td class="req-id">FR-005</td><td>Уведомление о затоваривании</td><td>Система должна отправлять уведомление при оборачиваемости > N дней (порог настраивается)</td><td><span class="module-badge mod-mon">Мониторинг</span></td><td><span class="pc-priority priority-high">Высокий</span></td><td><span class="status-badge">Запланировано</span></td></tr>
+        <tr><td class="req-id">FR-006</td><td>Уведомление о нулевом остатке</td><td>Система должна уведомлять при остатке = 0 по любой позиции</td><td><span class="module-badge mod-mon">Мониторинг</span></td><td><span class="pc-priority priority-high">Высокий</span></td><td><span class="status-badge">Запланировано</span></td></tr>
+        <tr><td class="req-id">FR-007</td><td>Настройка пороговых значений</td><td>Пользователь должен иметь возможность настраивать пороги оборачиваемости для уведомлений</td><td><span class="module-badge mod-mon">Мониторинг</span></td><td><span class="pc-priority priority-med">Средний</span></td><td><span class="status-badge">Запланировано</span></td></tr>
+        <tr><td class="req-id">FR-008</td><td>AI-приоритизация заказов</td><td>Система должна ранжировать заказы по приоритету на основе факторов: оборачиваемость, выручка, маржа, срок отшива</td><td><span class="module-badge mod-ai">AI-ассистент</span></td><td><span class="pc-priority priority-med">Средний</span></td><td><span class="status-badge">Запланировано</span></td></tr>
+        <tr><td class="req-id">FR-009</td><td>Отображение таблицы остатков</td><td>Система должна отображать таблицу с актуальными остатками и оборачиваемостью по всем позициям</td><td><span class="module-badge mod-ui">UI</span></td><td><span class="pc-priority priority-med">Средний</span></td><td><span class="status-badge">Запланировано</span></td></tr>
+        <tr><td class="req-id">FR-010</td><td>Получение данных с маркетплейсов</td><td>Система должна автоматически получать данные о продажах и остатках через API (WB)</td><td><span class="module-badge mod-int">Интеграция</span></td><td><span class="pc-priority priority-high">Высокий</span></td><td><span class="status-badge">Запланировано</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="section-title" style="margin-top:30px;">Нефункциональные требования</div>
+  <div class="nfr-grid">
+    <div class="nfr-card"><div class="nfr-id">NFR-001</div><div class="nfr-name">Время расчёта</div><div class="nfr-desc">Расчёт по всем позициям &le; 5 секунд</div></div>
+    <div class="nfr-card"><div class="nfr-id">NFR-002</div><div class="nfr-name">Доступность</div><div class="nfr-desc">Система доступна 24/7 (деплой на VPS)</div></div>
+    <div class="nfr-card"><div class="nfr-id">NFR-003</div><div class="nfr-name">Скорость уведомлений</div><div class="nfr-desc">Telegram-алерт &le; 1 минуты после обнаружения</div></div>
+    <div class="nfr-card"><div class="nfr-id">NFR-004</div><div class="nfr-name">Безопасность</div><div class="nfr-desc">API-ключи в env-переменных</div></div>
+    <div class="nfr-card"><div class="nfr-id">NFR-005</div><div class="nfr-name">Масштабируемость</div><div class="nfr-desc">&ge; 1000 товарных позиций</div></div>
+  </div>
+</div>
+
+<!-- RISKS -->
+<div class="section">
+  <div class="section-title">Реестр рисков</div>
+  <div class="risk-grid">
+
+    <div class="risk-card risk-high">
+      <div class="risk-header"><span class="risk-id">R-001</span><span class="risk-name">Изменение API маркетплейсов</span></div>
+      <div class="risk-desc">Маркетплейс (WB) может изменить или закрыть API без предупреждения</div>
+      <div class="risk-meta"><span>Вероятность: <strong>Средняя</strong></span><span>Влияние: <strong>Высокое</strong></span></div>
+      <div class="risk-strategy">Мониторинг изменений API, модульная архитектура для быстрой адаптации</div>
+    </div>
+
+    <div class="risk-card risk-high">
+      <div class="risk-header"><span class="risk-id">R-002</span><span class="risk-name">Некорректные данные с маркетплейсов</span></div>
+      <div class="risk-desc">API может возвращать неполные или ошибочные данные о продажах/остатках</div>
+      <div class="risk-meta"><span>Вероятность: <strong>Средняя</strong></span><span>Влияние: <strong>Высокое</strong></span></div>
+      <div class="risk-strategy">Валидация входных данных, логирование аномалий, ручная проверка при отклонениях</div>
+    </div>
+
+    <div class="risk-card risk-high">
+      <div class="risk-header"><span class="risk-id">R-003</span><span class="risk-name">Rate-limit ограничения API</span></div>
+      <div class="risk-desc">Превышение лимитов запросов к API маркетплейсов (WB: 1 req/min)</div>
+      <div class="risk-meta"><span>Вероятность: <strong>Высокая</strong></span><span>Влияние: <strong>Среднее</strong></span></div>
+      <div class="risk-strategy">Реализация очередей запросов с паузами, кеширование данных</div>
+    </div>
+
+    <div class="risk-card risk-med">
+      <div class="risk-header"><span class="risk-id">R-004</span><span class="risk-name">Неточность AI-приоритизации</span></div>
+      <div class="risk-desc">AI-модуль может неверно ранжировать заказы из-за некорректных весовых коэффициентов</div>
+      <div class="risk-meta"><span>Вероятность: <strong>Средняя</strong></span><span>Влияние: <strong>Среднее</strong></span></div>
+      <div class="risk-strategy">Тестирование на исторических данных, возможность ручной корректировки приоритетов</div>
+    </div>
+
+    <div class="risk-card risk-med">
+      <div class="risk-header"><span class="risk-id">R-005</span><span class="risk-name">Сбой сервера / VPS</span></div>
+      <div class="risk-desc">Недоступность системы из-за сбоя хостинга</div>
+      <div class="risk-meta"><span>Вероятность: <strong>Низкая</strong></span><span>Влияние: <strong>Высокое</strong></span></div>
+      <div class="risk-strategy">Мониторинг uptime, автоматический перезапуск сервисов, резервное копирование БД</div>
+    </div>
+
+    <div class="risk-card risk-med">
+      <div class="risk-header"><span class="risk-id">R-006</span><span class="risk-name">Ошибки в формулах расчёта</span></div>
+      <div class="risk-desc">Некорректная логика расчёта потребности может привести к дефициту или перезаказу</div>
+      <div class="risk-meta"><span>Вероятность: <strong>Низкая</strong></span><span>Влияние: <strong>Высокое</strong></span></div>
+      <div class="risk-strategy">Unit-тесты для расчётного модуля, верификация на реальных данных</div>
+    </div>
+
+    <div class="risk-card risk-med">
+      <div class="risk-header"><span class="risk-id">R-007</span><span class="risk-name">Превышение сроков разработки</span></div>
+      <div class="risk-desc">Реализация отдельных модулей может занять больше времени, чем запланировано</div>
+      <div class="risk-meta"><span>Вероятность: <strong>Средняя</strong></span><span>Влияние: <strong>Среднее</strong></span></div>
+      <div class="risk-strategy">Поэтапная разработка с MVP, приоритизация критичных функций</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CHANGE REQUESTS -->
+<div class="section">
+  <div class="section-title">Реестр запросов на изменение требований</div>
+  <div class="change-empty">
+    <div class="icon">&#128203;</div>
+    <p><strong>Запросов на изменение пока нет</strong></p>
+    <p>Шапка таблицы подготовлена для работы в последующем</p>
+    <div class="change-cols">
+      <span class="change-col-tag">ID запроса</span>
+      <span class="change-col-tag">Дата</span>
+      <span class="change-col-tag">Инициатор</span>
+      <span class="change-col-tag">Описание изменения</span>
+      <span class="change-col-tag">Затронутые требования</span>
+      <span class="change-col-tag">Обоснование</span>
+      <span class="change-col-tag">Приоритет</span>
+      <span class="change-col-tag">Влияние на сроки</span>
+      <span class="change-col-tag">Влияние на бюджет</span>
+      <span class="change-col-tag">Статус</span>
+      <span class="change-col-tag">Решение</span>
+      <span class="change-col-tag">Дата решения</span>
+    </div>
+  </div>
+</div>
+
+<!-- TIMELINE -->
+<div class="section">
+  <div class="section-title">Этапы реализации</div>
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-stage">Этап 1</div>
+      <div class="tl-title">Аналитика</div>
+      <div class="tl-desc">Формализация формул расчёта, определение пороговых значений &rarr; Техническое задание</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-stage">Этап 2</div>
+      <div class="tl-title">Калькулятор</div>
+      <div class="tl-desc">Модуль расчёта потребности в отшиве &rarr; Рабочий расчёт на реальных данных</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-stage">Этап 3</div>
+      <div class="tl-title">Telegram-бот</div>
+      <div class="tl-desc">Мониторинг + отправка уведомлений &rarr; Бот присылает алерты при отклонениях</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-stage">Этап 4</div>
+      <div class="tl-title">AI-приоритизация</div>
+      <div class="tl-desc">Модуль ранжирования заказов &rarr; Список приоритетов с обоснованием</div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-stage">Этап 5</div>
+      <div class="tl-title">Интеграция и тест</div>
+      <div class="tl-desc">Объединение модулей, тестирование на реальных данных &rarr; Готовая система</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
